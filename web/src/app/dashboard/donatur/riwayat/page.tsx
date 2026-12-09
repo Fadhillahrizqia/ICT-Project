@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { decryptText } from '@/lib/crypto'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import LogoutButton from '@/app/logout-button'
+import DonaturSidebar from '@/components/donatur-sidebar'
 
 const rupiah = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -91,104 +91,156 @@ export default async function RiwayatDonasiPage() {
   })
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      <header className="flex items-center justify-between border-b bg-white px-6 py-4">
-        <Link
-          href="/dashboard/donatur"
-          className="text-xl font-bold text-green-700"
-        >
-          Amanah-ZIS
-        </Link>
+    <main className="min-h-screen bg-[#f4f8f3] lg:flex">
+      <DonaturSidebar activePage="riwayat" />
 
-        <LogoutButton />
-      </header>
+      <section className="min-w-0 flex-1 px-6 py-8 lg:px-10 lg:py-9">
+        <header className="mb-8">
+          <div className="mb-2 flex items-center gap-2 text-xs text-[#89958d]">
+            <Link
+              href="/dashboard/donatur"
+              className="hover:text-[#174f40]"
+            >
+              Dashboard
+            </Link>
+            <span>/</span>
+            <span>Riwayat Donasi</span>
+          </div>
 
-      <section className="mx-auto max-w-5xl px-6 py-10">
-        <Link
-          href="/dashboard/donatur"
-          className="text-sm text-green-700 hover:underline"
-        >
-          ← Kembali ke Dashboard
-        </Link>
-
-        <div className="mt-6">
-          <h1 className="text-3xl font-bold text-gray-800">
+          <h1 className="text-2xl font-bold tracking-tight text-[#26332e]">
             Riwayat Donasi
           </h1>
 
-          <p className="mt-2 text-gray-600">
-            Daftar donasi yang pernah kamu catat melalui Amanah-ZIS.
+          <p className="mt-1 text-xs text-[#89958d]">
+            Pantau seluruh transaksi donasi yang pernah kamu lakukan.
           </p>
-        </div>
+        </header>
 
-        {error ? (
-          <div className="mt-8 rounded-lg border border-red-200 bg-red-50 p-5 text-red-700">
-            Gagal mengambil riwayat donasi. Silakan coba lagi.
-          </div>
-        ) : history.length === 0 ? (
-          <div className="mt-8 rounded-xl border bg-white p-10 text-center">
-            <h2 className="text-lg font-semibold text-gray-800">
-              Belum Ada Donasi
-            </h2>
-
-            <p className="mt-2 text-gray-500">
-              Kamu belum memiliki riwayat donasi.
+        <section className="mb-6 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-xl border border-[#e8eee7] bg-white p-5 shadow-sm">
+            <p className="text-xs text-[#89958d]">
+              Total Transaksi
             </p>
 
-            <Link
-              href="/dashboard/donatur"
-              className="mt-5 inline-block rounded-lg bg-green-700 px-5 py-3 text-white hover:bg-green-800"
-            >
-              Lihat Program Donasi
-            </Link>
+            <h2 className="mt-2 text-2xl font-bold text-[#174f40]">
+              {history.length}
+            </h2>
+
+            <p className="mt-1 text-xs text-[#89958d]">
+              Donasi yang tercatat
+            </p>
           </div>
-        ) : (
-          <div className="mt-8 space-y-4">
-            {history.map((item) => (
-              <article
-                key={item.id}
-                className="rounded-xl border bg-white p-6 shadow-sm"
+
+          <div className="rounded-xl border border-[#e8eee7] bg-white p-5 shadow-sm">
+            <p className="text-xs text-[#89958d]">
+              Status Pencatatan
+            </p>
+
+            <h2 className="mt-2 text-lg font-bold text-[#174f40]">
+              Tercatat
+            </h2>
+
+            <p className="mt-1 text-xs text-[#89958d]">
+              Sistem donasi simulasi
+            </p>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-[#e8eee7] bg-white p-5 shadow-sm lg:p-6">
+          <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-base font-bold text-[#26332e]">
+                Aktivitas Donasi
+              </h2>
+
+              <p className="mt-1 text-xs text-[#89958d]">
+                Daftar transaksi berdasarkan waktu terbaru.
+              </p>
+            </div>
+
+            <span className="text-xs text-[#89958d]">
+              {history.length} transaksi
+            </span>
+          </div>
+
+          {error ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+              Gagal mengambil riwayat donasi. Silakan coba lagi nanti.
+            </div>
+          ) : history.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#c9d8cd] bg-[#f9fbf8] p-10 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#e8f1e9] text-2xl text-[#39705b]">
+                ♡
+              </div>
+
+              <h3 className="mt-4 text-base font-bold text-[#26332e]">
+                Belum Ada Donasi
+              </h3>
+
+              <p className="mt-2 text-sm text-[#89958d]">
+                Kamu belum memiliki riwayat transaksi donasi.
+                Yuk, mulai berbagi kebaikan.
+              </p>
+
+              <Link
+                href="/dashboard/donatur/program"
+                className="mt-5 inline-flex rounded-lg bg-[#123d32] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#205044]"
               >
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div>
-                    <h2 className="text-lg font-semibold text-gray-800">
-                      {item.programName}
-                    </h2>
+                Lihat Program Donasi
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {history.map((item) => (
+                <article
+                  key={item.id}
+                  className="rounded-xl border border-[#e8eee7] p-5 transition hover:border-[#c9d8cd]"
+                >
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                    <div className="min-w-0">
+                      <span className="inline-flex rounded-full bg-[#edf4ee] px-3 py-1 text-[10px] font-semibold capitalize text-[#39705b]">
+                        {donationTypes[item.type] || item.type}
+                      </span>
 
-                    <p className="mt-1 text-sm text-gray-500">
-                      {donationTypes[item.type] || item.type}
-                    </p>
+                      <h3 className="mt-3 text-sm font-bold text-[#26332e]">
+                        {item.programName}
+                      </h3>
 
-                    <p className="mt-2 text-sm text-gray-500">
-                      {new Date(item.createdAt).toLocaleString('id-ID', {
-                        dateStyle: 'long',
-                        timeStyle: 'short',
-                        timeZone: 'Asia/Jakarta',
-                      })}
-                    </p>
+                      <p className="mt-2 text-xs text-[#89958d]">
+                        {new Date(item.createdAt).toLocaleString('id-ID', {
+                          dateStyle: 'long',
+                          timeStyle: 'short',
+                          timeZone: 'Asia/Jakarta',
+                        })}
+                      </p>
+                    </div>
+
+                    <div className="sm:text-right">
+                      <p className="text-base font-bold text-[#174f40]">
+                        {item.amount}
+                      </p>
+
+                      <span className="mt-2 inline-flex rounded-full bg-[#edf4ee] px-3 py-1 text-[10px] font-medium text-[#39705b]">
+                        Tercatat (Simulasi)
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="sm:text-right">
-                    <p className="text-lg font-bold text-green-700">
-                      {item.amount}
+                  <div className="mt-4 border-t border-[#edf1ed] pt-3">
+                    <p className="text-xs text-[#89958d]">
+                      Identitas donatur:{' '}
+                      <span className="font-medium text-[#596b60]">
+                        {item.isAnonymous
+                          ? 'Disembunyikan'
+                          : 'Tidak anonim'}
+                      </span>
                     </p>
-
-                    <span className="mt-2 inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                      Tercatat (Simulasi)
-                    </span>
                   </div>
-                </div>
-
-                <div className="mt-4 border-t pt-3 text-sm text-gray-500">
-                  Identitas donatur:{' '}
-                  {item.isAnonymous
-                    ? 'Disembunyikan'
-                    : 'Tidak anonim'}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </section>
     </main>
   )
