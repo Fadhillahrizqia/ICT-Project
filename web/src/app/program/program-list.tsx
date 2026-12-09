@@ -13,6 +13,7 @@ type Program = {
 
 type Props = {
   programs: Program[]
+  detailBasePath?: string
 }
 
 const categoryStyles: Record<string, string> = {
@@ -38,7 +39,10 @@ const categoryDescriptions: Record<string, string> = {
     'Bantu masyarakat terdampak dan kelompok rentan.',
 }
 
-export default function ProgramList({ programs }: Props) {
+export default function ProgramList({
+  programs,
+  detailBasePath = '/program',
+}: Props) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('semua')
 
@@ -133,7 +137,7 @@ export default function ProgramList({ programs }: Props) {
                   </span>
 
                   <Link
-                    href={`/program/${program.id}`}
+                    href={`${detailBasePath}/${program.id}`}
                     className="whitespace-nowrap text-[11px] font-bold text-[#123D32] hover:underline"
                   >
                     Lihat detail →
