@@ -1,56 +1,91 @@
+// [SYARIAH] RBAC & Akses data donasi melalui view anonim (QS. An-Nisa: 58; QS. Al-Baqarah: 271)
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { decryptText } from "@/lib/crypto";
+import { redirect } from "next/navigation";
+import AmilClient from "./amil-client";
 
-import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
-import LogoutButton from '@/app/logout-button'
+export const dynamic = "force-dynamic";
 
 export default async function AmilDashboard() {
-  const supabase = await createClient()
-
+  const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect('/login')
+  if (!user) redirect("/login");
+
+  const adminClient = createAdminClient();
+  const { data: profile } = await adminClient
+    .from("users")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (profile?.role !== "amil") {
+    redirect("/dashboard");
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single()
+  // 1. Ambil daftar program
+  const { data: programs } = await adminClient
+    .from("programs")
+    .select("id, name, category, description")
+    .order("created_at", { ascending: false });
 
-  if (profile?.role !== 'amil') {
-    redirect('/dashboard')
-  }
+  const programMap = new Map((programs || []).map((p) => [p.id, p.name]));
+
+  // 2. Ambil donasi WAJIB lewat amil_donation_view (donor_id otomatis NULL jika anonim)
+  const { data: donationsRaw } = await adminClient
+    .from("amil_donation_view")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  // 3. Catat audit log akses daftar donasi oleh Amil (UC-05 include UC-13)
+  await adminClient.from("audit_logs").insert({
+    actor_id: user.id,
+    action: "view_donation",
+    object_type: "amil_donation_view",
+  });
+
+  const donations = (donationsRaw || []).map((d) => {
+    let amount = 0;
+    try {
+      amount = Number(decryptText(d.amount_enc));
+    } catch {
+      amount = 0;
+    }
+    return {
+      id: d.id,
+      program_name: programMap.get(d.program_id) || "Program ZISWAF",
+      type: d.type,
+      amount,
+      is_anonymous: d.is_anonymous,
+      donor_label: d.is_anonymous
+        ? "Hamba Allah (Anonim)"
+        : `Donatur #${String(d.donor_id).slice(0, 6)}`,
+      created_at: d.created_at,
+    };
+  });
+
+  // 4. Ambil riwayat penyaluran
+  const { data: distRaw } = await adminClient
+    .from("distributions")
+    .select("id, program_id, amount, recipient_code, created_at")
+    .order("created_at", { ascending: false });
+
+  const distributions = (distRaw || []).map((dist) => ({
+    id: dist.id,
+    program_name: programMap.get(dist.program_id) || "Program ZISWAF",
+    amount: Number(dist.amount),
+    recipient_code: dist.recipient_code,
+    created_at: dist.created_at,
+  }));
 
   return (
-    <main className="min-h-screen bg-gray-100 p-8">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="text-3xl font-bold text-blue-700">
-          Dashboard Amil
-        </h1>
-
-        <p className="mt-3 text-gray-600">
-          Selamat datang di panel pengelolaan Amanah-ZIS.
-        </p>
-
-        <div className="mt-8 rounded-xl bg-white p-6 shadow">
-          <h2 className="text-xl font-semibold">
-            Informasi Akun
-          </h2>
-
-          <p className="mt-3 text-gray-600">
-            Email: {user.email}
-          </p>
-
-          <p className="mt-2 text-gray-600">
-            Role: Amil
-          </p>
-        </div>
-
-        <LogoutButton />
-      </div>
-    </main>
-  )
+    <AmilClient
+      initialPrograms={programs || []}
+      initialDonations={donations}
+      initialDistributions={distributions}
+    />
+  );
 }

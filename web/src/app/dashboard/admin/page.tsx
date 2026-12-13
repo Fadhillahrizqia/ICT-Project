@@ -1,56 +1,69 @@
+// [SYARIAH] RBAC & Akuntabilitas pencatatan audit log (QS. An-Nisa: 58; Analogi QS. Al-Baqarah: 282)
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { decryptText } from "@/lib/crypto";
+import { redirect } from "next/navigation";
+import AdminClient from "./admin-client";
 
-import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
-import LogoutButton from '@/app/logout-button'
+export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
-  const supabase = await createClient()
-
+  const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect('/login')
+  if (!user) redirect("/login");
+
+  const adminClient = createAdminClient();
+  const { data: profile } = await adminClient
+    .from("users")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (profile?.role !== "admin") {
+    redirect("/dashboard");
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single()
+  // 1. Ambil daftar pengguna dan dekripsi nama
+  const { data: usersRaw } = await adminClient
+    .from("users")
+    .select("id, name_enc, role, created_at, anonymized_at")
+    .order("created_at", { ascending: false });
 
-  if (profile?.role !== 'admin') {
-    redirect('/dashboard')
-  }
+  const users = (usersRaw || []).map((u) => {
+    let name = "[Data Teranonimisasi]";
+    if (u.name_enc && !u.anonymized_at) {
+      try {
+        name = decryptText(u.name_enc);
+      } catch {
+        name = "Pengguna Terenkripsi";
+      }
+    }
+    return {
+      id: u.id,
+      name,
+      role: u.role,
+      created_at: u.created_at,
+      anonymized_at: u.anonymized_at,
+    };
+  });
+
+  // 2. Ambil daftar permintaan data
+  const { data: requests } = await adminClient
+    .from("data_requests")
+    .select("id, user_id, type, status, requested_at")
+    .order("requested_at", { ascending: false });
+
+  // 3. Ambil audit log terbaru (FR-17)
+  const { data: logs } = await adminClient
+    .from("audit_logs")
+    .select("id, actor_id, action, object_type, created_at")
+    .order("id", { ascending: false })
+    .limit(50);
 
   return (
-    <main className="min-h-screen bg-gray-100 p-8">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="text-3xl font-bold text-purple-700">
-          Dashboard Admin
-        </h1>
-
-        <p className="mt-3 text-gray-600">
-          Selamat datang di panel administrator Amanah-ZIS.
-        </p>
-
-        <div className="mt-8 rounded-xl bg-white p-6 shadow">
-          <h2 className="text-xl font-semibold">
-            Informasi Akun
-          </h2>
-
-          <p className="mt-3 text-gray-600">
-            Email: {user.email}
-          </p>
-
-          <p className="mt-2 text-gray-600">
-            Role: Admin
-          </p>
-        </div>
-
-        <LogoutButton />
-      </div>
-    </main>
-  )
+    <AdminClient users={users} requests={requests || []} logs={logs || []} />
+  );
 }
