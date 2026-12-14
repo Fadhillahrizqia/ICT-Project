@@ -26,7 +26,3 @@ Skema database ada di [`schema.sql`](./schema.sql).
 8. **Jangan commit file `.env`.** Repositori ini publik.
 
 
-Penilaian tugas mengharuskan prinsip syariah tampak di dalam kode. Setiap fungsi atau modul yang menerapkan prinsip tersebut diberi komentar dengan format:
-
-```text
-# [SYARIAH] <prinsip>: <alasan singkat>. Rujukan: <dalil atau kaidah>
