@@ -10,15 +10,6 @@ CREATE TYPE data_request_status AS ENUM ('pending', 'done', 'rejected');
 
 -- ---------------------------------------------------------------------
 -- users
--- [SYARIAH] Data minimal dan perlindungan identitas.
---   Dasar: larangan tajassus (QS. Al-Hujurat: 12), amanah (QS. An-Nisa: 58).
---
--- email_hash = HMAC-SHA256(email dinormalisasi, kunci HMAC terpisah),
--- hanya dipakai untuk mencari akun saat login (blind index).
---
--- Opsi B (Supabase Auth): email dan kata sandi disimpan oleh layanan di
--- auth.users. Dalam kasus itu, jadikan id di bawah ini sama dengan
--- auth.users.id, lalu hapus kolom email_enc, email_hash, password_hash.
 -- ---------------------------------------------------------------------
 CREATE TABLE users (
     id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -40,10 +31,6 @@ CREATE TABLE users (
 
 -- ---------------------------------------------------------------------
 -- programs
--- category: untuk zakat pakai golongan asnaf (fakir, miskin, amil,
--- muallaf, riqab, gharimin, fisabilillah, ibnu_sabil). Untuk infak dan
--- sedekah pakai kategori sasaran (yatim, dhuafa, kerabat, musafir, dst).
--- [SYARIAH] QS. At-Taubah: 60 (zakat), QS. Al-Baqarah: 215 (infak/sedekah).
 -- ---------------------------------------------------------------------
 CREATE TABLE programs (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -56,10 +43,6 @@ CREATE TABLE programs (
 
 -- ---------------------------------------------------------------------
 -- donations
--- [SYARIAH] Donasi anonim: QS. Al-Baqarah: 271; HR. Bukhari no. 1423 dan
---   Muslim no. 1031. Anonim hanya di antarmuka dan untuk amil; jejak
---   internal (user_id dan audit_logs) tetap ada.
--- amount_enc: nominal terenkripsi (Amanah, Hifz al-Mal).
 -- ---------------------------------------------------------------------
 CREATE TABLE donations (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -75,8 +58,6 @@ CREATE INDEX idx_donations_program ON donations(program_id);
 
 -- ---------------------------------------------------------------------
 -- distributions
--- amount sengaja tidak dienkripsi: data agregat penyaluran, bukan data
--- pribadi. recipient_code adalah kode samaran, BUKAN identitas penerima.
 -- ---------------------------------------------------------------------
 CREATE TABLE distributions (
     id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -89,10 +70,7 @@ CREATE TABLE distributions (
 CREATE INDEX idx_distributions_program ON distributions(program_id);
 
 -- ---------------------------------------------------------------------
--- audit_logs (hanya boleh ditambah)
--- [SYARIAH] Akuntabilitas pencatatan (analogi QS. Al-Baqarah: 282).
--- Alamat IP sengaja TIDAK dicatat (minimisasi data).
--- Jangan pernah menulis data sensitif (nominal, email, nama) ke kolom ini.
+-- audit_logs 
 -- ---------------------------------------------------------------------
 CREATE TABLE audit_logs (
     id          BIGSERIAL PRIMARY KEY,
@@ -117,9 +95,6 @@ CREATE TRIGGER trg_audit_logs_no_update_delete
 
 -- ---------------------------------------------------------------------
 -- data_requests (dasar dasbor kedaulatan data)
--- [SYARIAH] La dharar wa la dhirar (Arba'in an-Nawawi no. 32).
--- Rujukan hukum positif: UU No. 27 Tahun 2022 (hak akses, salinan, dan
--- penghapusan data pribadi). Baca pasalnya dari teks resmi.
 -- ---------------------------------------------------------------------
 CREATE TABLE data_requests (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -159,33 +134,3 @@ SELECT p.id   AS program_id,
 FROM programs p
 LEFT JOIN distributions d ON d.program_id = p.id
 GROUP BY p.id, p.name, p.category;
-
--- ---------------------------------------------------------------------
--- CONTOH hak akses akun aplikasi (Opsi A). Sesuaikan nama dan jalankan
--- manual. Jangan menyimpan kata sandi role di repositori.
--- ---------------------------------------------------------------------
--- CREATE ROLE amanah_app LOGIN PASSWORD '<isi-dari-secret-manager>';
--- GRANT SELECT, INSERT, UPDATE ON users, programs, donations,
---       distributions, data_requests TO amanah_app;
--- GRANT SELECT, INSERT ON audit_logs TO amanah_app;
--- GRANT USAGE ON SEQUENCE audit_logs_id_seq TO amanah_app;
--- GRANT SELECT ON amil_donation_view, public_distribution_summary TO amanah_app;
--- REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM amanah_app;
-
--- ---------------------------------------------------------------------
--- CONTOH Row Level Security (Opsi B, Supabase). Uji dulu sebelum dipakai.
--- auth.uid() adalah fungsi bawaan Supabase. Kunci service_role melewati
--- RLS, jadi jangan pernah dipakai di sisi klien.
--- ---------------------------------------------------------------------
--- ALTER TABLE donations ENABLE ROW LEVEL SECURITY;
--- CREATE POLICY donatur_baca_donasi_sendiri ON donations
---     FOR SELECT USING (user_id = auth.uid());
--- CREATE POLICY donatur_buat_donasi_sendiri ON donations
---     FOR INSERT WITH CHECK (user_id = auth.uid());
---
--- ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
--- CREATE POLICY audit_hanya_tambah ON audit_logs
---     FOR INSERT WITH CHECK (true);
--- (Tanpa policy SELECT/UPDATE/DELETE, klien biasa tidak bisa membaca atau
---  mengubah log. Pembacaan oleh admin dibuat lewat fungsi atau policy
---  khusus yang memeriksa peran admin.)
