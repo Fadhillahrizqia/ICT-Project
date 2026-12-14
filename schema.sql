@@ -1,16 +1,3 @@
--- =====================================================================
--- Amanah-ZIS: skema basis data (PostgreSQL 14+)
--- Cocok untuk Opsi A (Django/PostgreSQL) dan Opsi B (Supabase).
---
--- STATUS: draf awal. Jalankan sekali di database kosong untuk memastikan
--- tidak ada galat sebelum dipakai. Semua data uji harus data sintetis.
---
--- Konvensi: kolom berakhiran _enc berisi ciphertext (AES-256-GCM) yang
--- dibuat di APLIKASI, bukan di database. Simpan nonce bersama ciphertext
--- (misalnya nonce || ciphertext || tag dalam satu nilai BYTEA).
--- Kunci enkripsi TIDAK boleh disimpan di database atau repositori.
--- =====================================================================
-
 CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- untuk gen_random_uuid()
 
 -- ---------------------------------------------------------------------
