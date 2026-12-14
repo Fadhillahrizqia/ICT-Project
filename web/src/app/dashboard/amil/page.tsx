@@ -22,8 +22,24 @@ export default async function AmilDashboard() {
     .eq("id", user.id)
     .single();
 
-  if (profile?.role !== "amil") {
-    redirect("/dashboard");
+  if (!profile) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f4f7f1] p-6 text-[#1c2923]">
+        <div className="rounded-xl border border-red-200 bg-white p-6 text-center shadow-sm">
+          <p className="font-semibold text-red-600">
+            Akses Dashboard Amil Gagal
+          </p>
+          <p className="mt-1 text-xs text-gray-600">
+            Data profil tidak terbaca. Pastikan SUPABASE_SERVICE_ROLE_KEY di
+            Vercel sudah sesuai.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (profile.role !== "amil") {
+    redirect("/login");
   }
 
   // 1. Ambil daftar program
