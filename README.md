@@ -25,7 +25,6 @@ Skema database ada di [`schema.sql`](./schema.sql).
 7. **Data uji hanya data sintetis.** Jangan memakai data donatur nyata, termasuk di deploy publik (`https://amanah-zis.vercel.app/`).
 8. **Jangan commit file `.env`.** Repositori ini publik.
 
-## Konvensi komentar syariah di kode
 
 Penilaian tugas mengharuskan prinsip syariah tampak di dalam kode. Setiap fungsi atau modul yang menerapkan prinsip tersebut diberi komentar dengan format:
 
