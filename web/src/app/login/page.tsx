@@ -1,42 +1,41 @@
+"use client";
 
-'use client'
-
-import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import AuthSidePanel from '@/components/auth-side-panel'
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import AuthSidePanel from "@/components/auth-side-panel";
 
 export default function LoginPage() {
-  const router = useRouter()
+  const router = useRouter();
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setLoading(true)
-    setMessage('')
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
 
-    const supabase = createClient()
+    const supabase = createClient();
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
-    })
+    });
 
     if (error) {
-      setMessage(error.message)
-      setLoading(false)
-      return
+      setMessage(error.message);
+      setLoading(false);
+      return;
     }
 
-    router.push('/dashboard')
-    router.refresh()
+    router.push("/dashboard");
+    router.refresh();
   }
 
   return (
@@ -50,7 +49,6 @@ export default function LoginPage() {
 
       <section className="flex min-h-screen items-center justify-center px-6 py-12 md:px-[70px]">
         <div className="w-full max-w-[420px]">
-
           <Link
             href="/"
             className="mb-10 flex items-center gap-3 text-[21px] font-extrabold text-[#123D32] lg:hidden"
@@ -98,7 +96,7 @@ export default function LoginPage() {
 
               <div className="relative">
                 <input
-                  type={showPassword ? 'text' : 'password'}
+                  type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -111,26 +109,23 @@ export default function LoginPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={
                     showPassword
-                      ? 'Sembunyikan kata sandi'
-                      : 'Tampilkan kata sandi'
+                      ? "Sembunyikan kata sandi"
+                      : "Tampilkan kata sandi"
                   }
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-[#75827B]"
                 >
-                  {showPassword ? '◉' : '◎'}
+                  {showPassword ? "◉" : "◎"}
                 </button>
               </div>
             </div>
 
             <div className="mb-2 flex items-center justify-between gap-3 text-[11px]">
-              <button
-                type="button"
-                onClick={() =>
-                  setMessage('Fitur lupa kata sandi belum tersedia.')
-                }
-                className="font-semibold text-[#123D32]"
+              <Link
+                href="/forgot-password"
+                className="font-semibold text-[#123D32] hover:underline"
               >
                 Lupa kata sandi?
-              </button>
+              </Link>
 
               <label className="flex cursor-pointer items-center gap-2 text-[#75827B]">
                 Ingat saya
@@ -154,16 +149,13 @@ export default function LoginPage() {
               disabled={loading}
               className="mt-[26px] flex w-full items-center justify-center rounded-lg bg-[#123D32] px-5 py-[13px] text-[13px] font-semibold text-white transition hover:bg-[#1D5B49] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? 'Memproses...' : 'Masuk'}
+              {loading ? "Memproses..." : "Masuk"}
             </button>
           </form>
 
           <p className="mt-[22px] text-center text-[11px] text-[#68766E]">
-            Belum punya akun?{' '}
-            <Link
-              href="/register"
-              className="font-bold text-[#123D32]"
-            >
+            Belum punya akun?{" "}
+            <Link href="/register" className="font-bold text-[#123D32]">
               Daftar sekarang
             </Link>
           </p>
@@ -175,5 +167,5 @@ export default function LoginPage() {
         </div>
       </section>
     </main>
-  )
+  );
 }
