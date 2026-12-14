@@ -35,8 +35,8 @@ Skema database ada di [`schema.sql`](./schema.sql).
 
 1. **Registrasi Multi-Peran (`/register`):**
    - **Donatur:** Daftar langsung tanpa kode khusus.
-   - **Amil:** Pilih peran _Amil_ dan masukkan kode otorisasi `AMIL-AMANAH2026`.
-   - **Admin:** Pilih peran _Admin_ dan masukkan kode otorisasi `ADMIN-AMANAH2026`.
+   - **Amil:** Pilih peran _Amil_ dan masukkan kode otorisasi `Secret`.
+   - **Admin:** Pilih peran _Admin_ dan masukkan kode otorisasi `Secret`.
 2. **Pemulihan Kata Sandi (`/forgot-password` & `/reset-password`):**
    - Pengguna dapat mengajukan tautan pengaturan ulang kata sandi melalui email terdaftar pada halaman login.
 3. **Uji Imutabilitas Audit Log (TC-08):**
