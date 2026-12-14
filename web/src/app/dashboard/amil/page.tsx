@@ -16,7 +16,7 @@ export default async function AmilDashboard() {
   if (!user) redirect("/login");
 
   const adminClient = createAdminClient();
-  const { data: profile } = await adminClient
+  const { data: profile, error: profileError } = await adminClient
     .from("users")
     .select("role")
     .eq("id", user.id)
@@ -25,13 +25,19 @@ export default async function AmilDashboard() {
   if (!profile) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f4f7f1] p-6 text-[#1c2923]">
-        <div className="rounded-xl border border-red-200 bg-white p-6 text-center shadow-sm">
+        <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 text-center shadow-sm">
           <p className="font-semibold text-red-600">
             Akses Dashboard Amil Gagal
           </p>
-          <p className="mt-1 text-xs text-gray-600">
-            Data profil tidak terbaca. Pastikan SUPABASE_SERVICE_ROLE_KEY di
-            Vercel sudah sesuai.
+          <p className="mt-2 text-xs text-gray-700">
+            Detail error:{" "}
+            <span className="font-semibold">
+              {profileError?.message ||
+                "Baris user tidak ditemukan di tabel users."}
+            </span>
+          </p>
+          <p className="mt-2 rounded bg-gray-100 p-2 font-mono text-[11px] text-gray-700 select-all">
+            User ID: {user.id}
           </p>
         </div>
       </main>
