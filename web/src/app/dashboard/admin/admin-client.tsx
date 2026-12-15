@@ -39,6 +39,7 @@ export default function AdminClient({
   logs: LogItem[];
 }) {
   const router = useRouter();
+  const [userList, setUserList] = useState<UserItem[]>(users);
   const [activeTab, setActiveTab] = useState<
     "ringkasan" | "users" | "requests" | "logs"
   >("ringkasan");
@@ -58,6 +59,10 @@ export default function AdminClient({
     });
     const data = await res.json();
     if (!res.ok) return alert(data.error);
+
+    setUserList((prev) =>
+      prev.map((u) => (u.id === targetUserId ? { ...u, role: newRole } : u)),
+    );
     alert(data.message);
     router.refresh();
   }
@@ -91,12 +96,12 @@ export default function AdminClient({
     );
   }
 
-  const donaturCount = users.filter((u) => u.role === "donatur").length;
-  const amilCount = users.filter((u) => u.role === "amil").length;
+  const donaturCount = userList.filter((u) => u.role === "donatur").length;
+  const amilCount = userList.filter((u) => u.role === "amil").length;
   const pendingCount = requests.filter((r) => r.status === "pending").length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f6f8f7] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#f6f8f7] text-gray-900 lg:flex-row">
       {/* Sidebar Admin */}
       <aside className="flex w-full flex-col bg-[#123d32] px-6 py-7 text-white lg:sticky lg:top-0 lg:h-screen lg:w-[240px] lg:shrink-0">
         <Link href="/dashboard/admin" className="flex items-center gap-3">
@@ -150,11 +155,11 @@ export default function AdminClient({
       <main className="flex-1 p-6 lg:p-10">
         <div className="mx-auto max-w-5xl space-y-6">
           <div>
-            <p className="text-xs text-gray-400">Amanah-ZIS / Panel Admin</p>
+            <p className="text-xs text-gray-500">Amanah-ZIS / Panel Admin</p>
             <h1 className="text-2xl font-bold text-gray-900">
               Dashboard Admin
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600">
               Pengawasan pengguna, permintaan data, dan keamanan sistem.
             </p>
           </div>
@@ -167,7 +172,7 @@ export default function AdminClient({
             <h2 className="mt-1 text-xl font-bold text-gray-900">
               Kontrol dan pengawasan sistem.
             </h2>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-gray-700">
               Pantau pengguna, proses permintaan kedaulatan data, dan tinjau
               aktivitas audit log append-only Amanah-ZIS.
             </p>
@@ -178,7 +183,7 @@ export default function AdminClient({
             <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-xs">
               <p className="text-xs text-gray-500">Total pengguna</p>
               <p className="mt-1 text-3xl font-extrabold text-[#123d32]">
-                {String(users.length).padStart(2, "0")}
+                {String(userList.length).padStart(2, "0")}
               </p>
             </div>
             <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-xs">
@@ -209,7 +214,7 @@ export default function AdminClient({
                   Aktivitas sistem terbaru
                 </h3>
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+                  <thead className="bg-gray-50 text-xs text-gray-600 uppercase">
                     <tr>
                       <th className="px-3 py-2.5">Aktivitas</th>
                       <th className="px-3 py-2.5">Objek</th>
@@ -222,10 +227,10 @@ export default function AdminClient({
                         <td className="px-3 py-3 font-medium text-gray-900">
                           {l.action}
                         </td>
-                        <td className="px-3 py-3 text-xs text-gray-500">
+                        <td className="px-3 py-3 text-xs text-gray-600">
                           {l.object_type || "-"}
                         </td>
-                        <td className="px-3 py-3 text-xs text-gray-500">
+                        <td className="px-3 py-3 text-xs text-gray-600">
                           {new Date(l.created_at).toLocaleString("id-ID")}
                         </td>
                       </tr>
@@ -243,7 +248,7 @@ export default function AdminClient({
                     <span className="rounded-full bg-[#eaf2ee] px-2.5 py-1 font-semibold text-[#123d32]">
                       RBAC aktif
                     </span>
-                    <span className="text-gray-500">
+                    <span className="text-gray-600">
                       Kebijakan akses 3 peran
                     </span>
                   </div>
@@ -251,13 +256,13 @@ export default function AdminClient({
                     <span className="rounded-full bg-[#eaf2ee] px-2.5 py-1 font-semibold text-[#123d32]">
                       Audit append-only
                     </span>
-                    <span className="text-gray-500">Trigger anti-ubah log</span>
+                    <span className="text-gray-600">Trigger anti-ubah log</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-[#eaf2ee] px-2.5 py-1 font-semibold text-[#123d32]">
                       AES-256-GCM
                     </span>
-                    <span className="text-gray-500">
+                    <span className="text-gray-600">
                       Enkripsi data sensitif
                     </span>
                   </div>
@@ -274,7 +279,7 @@ export default function AdminClient({
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+                  <thead className="bg-gray-50 text-xs text-gray-600 uppercase">
                     <tr>
                       <th className="px-3 py-2.5">Nama (Terdekripsi)</th>
                       <th className="px-3 py-2.5">Peran</th>
@@ -283,19 +288,21 @@ export default function AdminClient({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {users.map((u) => (
+                    {userList.map((u) => (
                       <tr key={u.id}>
-                        <td className="px-3 py-3 font-medium">{u.name}</td>
+                        <td className="px-3 py-3 font-bold text-gray-900">
+                          {u.name}
+                        </td>
                         <td className="px-3 py-3 uppercase text-xs font-bold text-[#123d32]">
                           {u.role}
                         </td>
                         <td className="px-3 py-3 text-xs">
                           {u.anonymized_at ? (
-                            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-gray-600">
+                            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-700">
                               Teranonimisasi
                             </span>
                           ) : (
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[#123d32]">
+                            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-[#123d32]">
                               Aktif
                             </span>
                           )}
@@ -307,7 +314,7 @@ export default function AdminClient({
                             onChange={(e) =>
                               handleRoleChange(u.id, e.target.value)
                             }
-                            className="rounded-lg border border-gray-200 px-2.5 py-1 text-xs"
+                            className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-900"
                           >
                             <option value="donatur">donatur</option>
                             <option value="amil">amil</option>
@@ -330,7 +337,7 @@ export default function AdminClient({
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+                  <thead className="bg-gray-50 text-xs text-gray-600 uppercase">
                     <tr>
                       <th className="px-3 py-2.5">ID Pemohon</th>
                       <th className="px-3 py-2.5">Jenis</th>
@@ -342,18 +349,18 @@ export default function AdminClient({
                   <tbody className="divide-y divide-gray-100">
                     {requests.map((r) => (
                       <tr key={r.id}>
-                        <td className="px-3 py-3 font-mono text-xs">
+                        <td className="px-3 py-3 font-mono text-xs text-gray-900">
                           {r.user_id.slice(0, 8)}...
                         </td>
-                        <td className="px-3 py-3 uppercase text-xs font-semibold">
+                        <td className="px-3 py-3 uppercase text-xs font-bold text-gray-900">
                           {r.type}
                         </td>
                         <td className="px-3 py-3">
-                          <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium">
+                          <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">
                             {r.status}
                           </span>
                         </td>
-                        <td className="px-3 py-3 text-xs text-gray-500">
+                        <td className="px-3 py-3 text-xs text-gray-600">
                           {new Date(r.requested_at).toLocaleString("id-ID")}
                         </td>
                         <td className="px-3 py-3 space-x-2">
@@ -377,7 +384,7 @@ export default function AdminClient({
                               </button>
                             </>
                           ) : (
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-gray-500">
                               Diproses
                             </span>
                           )}
@@ -388,7 +395,7 @@ export default function AdminClient({
                       <tr>
                         <td
                           colSpan={5}
-                          className="px-3 py-6 text-center text-xs text-gray-400"
+                          className="px-3 py-6 text-center text-xs text-gray-500"
                         >
                           Belum ada permintaan data.
                         </td>
@@ -406,13 +413,13 @@ export default function AdminClient({
               <h3 className="font-bold text-gray-900">
                 Audit Log Sistem (Append-Only)
               </h3>
-              <p className="mb-4 text-xs text-gray-500">
+              <p className="mb-4 text-xs text-gray-600">
                 Sesuai analogi QS. Al-Baqarah: 282. Log ini dilindungi trigger
                 PostgreSQL sehingga tidak dapat diubah atau dihapus.
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+                  <thead className="bg-gray-50 text-xs text-gray-600 uppercase">
                     <tr>
                       <th className="px-3 py-2.5">ID</th>
                       <th className="px-3 py-2.5">Aksi</th>
@@ -424,12 +431,16 @@ export default function AdminClient({
                   <tbody className="divide-y divide-gray-100">
                     {logs.map((l) => (
                       <tr key={l.id}>
-                        <td className="px-3 py-3 font-mono text-xs">#{l.id}</td>
-                        <td className="px-3 py-3 font-medium">{l.action}</td>
-                        <td className="px-3 py-3 text-xs text-gray-500">
+                        <td className="px-3 py-3 font-mono text-xs text-gray-900">
+                          #{l.id}
+                        </td>
+                        <td className="px-3 py-3 font-semibold text-gray-900">
+                          {l.action}
+                        </td>
+                        <td className="px-3 py-3 text-xs text-gray-600">
                           {l.object_type || "-"}
                         </td>
-                        <td className="px-3 py-3 text-xs text-gray-500">
+                        <td className="px-3 py-3 text-xs text-gray-600">
                           {new Date(l.created_at).toLocaleString("id-ID")}
                         </td>
                         <td className="px-3 py-3">
